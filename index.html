@@ -141,6 +141,22 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
 .trow2{display:flex;align-items:center;gap:6px;margin-bottom:8px}.trow2 .pill{font-size:16px;padding:3px 14px}.trow2 .btn.sm{min-height:38px}
 .tvmsg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--mu);text-align:center;padding:20px;pointer-events:none}
 html,body{overflow-x:hidden}
+.it2{padding:10px;margin-bottom:8px}
+.it2 .top{display:flex;align-items:center;gap:6px}
+.it2 .ttl{background:none;border:0;padding:0;text-align:start;font:700 17px/1.4 Cairo,sans-serif;color:var(--tx);flex:1;min-width:0;overflow-wrap:anywhere}
+.it2 button.ttl{cursor:pointer;min-height:36px}
+.it2 .ibtn{min-width:36px;padding:2px 8px;min-height:36px}
+.it2 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip2{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 9px;color:var(--mu)}
+.it2 .acts{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.it2 .acts .btn{min-height:38px;padding:2px 7px;font-size:12px;gap:3px}
+.dsw{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.dsw.open{grid-template-rows:1fr}
+.dsi{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .22s}
+.dsw.open .dsi{visibility:visible;transition-delay:0s}
+.dsw .ds{white-space:pre-wrap;margin:8px 0 0;line-height:1.8;overflow-wrap:anywhere}
+.roll{margin-top:8px;padding:6px 10px 8px;border:1px dashed var(--line);border-radius:10px;background:var(--sink)}
+.roll code{display:block;direction:ltr;text-align:left;font:600 15px ui-monospace,Menlo,Consolas,monospace;color:var(--gold2);margin-top:2px;overflow-wrap:anywhere}
 </style>
 <script>
 /* ---- themes: one central variable set, applied before first paint ---- */
@@ -223,18 +239,18 @@ const ICON={
 };
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>String(+(+n).toFixed(2));
-async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=h('textarea',{style:'position:fixed;opacity:0'});a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();if(!ok)throw e}toast('تم النسخ.')}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t)}catch(e){const a=h('textarea',{style:'position:fixed;opacity:0'});a.value=t;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();if(!ok)throw e}toast(msg||'تم النسخ.')}
 const copyBtn=t=>h('button',{class:'btn sm',type:'button',onclick:()=>copyText(t).catch(()=>toast('تعذّر النسخ.',true)),html:ic(ICON.copy,16)+' نسخ الوصف'});
 function confirmSheet(msg,yes,label){const b=h('button',{class:'btn gold full',type:'button'},label||'تأكيد');const sh=sheet('تأكيد',h('div',null,h('p',null,msg),b));b.addEventListener('click',()=>act(b,async()=>{await yes();sh.close()}))}
 function editSheet(title,o,save){
  const n=h('input',{class:'in',maxlength:80,value:o.name||'','aria-label':o.nameLabel});
+ const af=o.aff!==undefined?h('select',{class:'in','aria-label':'الانتماء'},h('option',{value:''},'— غير محدد —'),...STATS.map(s=>h('option',{value:s.k,selected:s.k===o.aff},s.n))):null;
  const v=h('input',{class:'in',type:'number',step:'any',inputmode:'decimal',value:o.num==null?'':o.num,min:o.min,'aria-label':o.numLabel});
  const d=h('textarea',{class:'in',rows:6,maxlength:2000,style:'resize:vertical'});d.value=o.desc||'';
  const c=h('span',{class:'muted sm'});const cnt=()=>{c.textContent=d.value.length+' / 2000'};d.addEventListener('input',cnt);cnt();
  const b=h('button',{class:'btn gold full',type:'button'},'حفظ');
- const sh=sheet(title,h('div',null,h('label',{class:'f'},o.nameLabel,n),h('label',{class:'f'},o.numLabel,v),h('label',{class:'f'},o.descLabel,d,c),b));
- b.addEventListener('click',()=>act(b,async()=>{const num=parseFloat(v.value);if(!n.value.trim()){toast('الاسم مطلوب.',true);return}if(!isFinite(num)){toast('أدخل رقمًا صحيحًا.',true);return}await save(n.value,num,d.value||null);sh.close()}))}
-
+ const sh=sheet(title,h('div',null,h('label',{class:'f'},o.nameLabel,n),af?h('label',{class:'f'},'الانتماء',af):null,h('label',{class:'f'},o.numLabel,v),h('label',{class:'f'},o.descLabel,d,c),b));
+ b.addEventListener('click',()=>act(b,async()=>{const num=parseFloat(v.value);if(!n.value.trim()){toast('الاسم مطلوب.',true);return}if(!isFinite(num)){toast('أدخل رقمًا صحيحًا.',true);return}await save(n.value,num,d.value||null,af?af.value:undefined);sh.close()}))}
 const DMG={
  slashing:{c:'#8e9bb0',d:'<path d="M5 19 19 5"/><path d="M14 5h5v5"/>'},
  bludgeoning:{c:'#a08a6e',d:'<path d="m4 20 8-8"/><rect x="11" y="3" width="10" height="7" rx="1.5" transform="rotate(45 16 6.5)"/>'},
@@ -248,7 +264,8 @@ const DMG={
  necrotic:{c:'#7a8190',d:'<path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/>'},
  radiant:{c:'#d6a100',d:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'},
  psychic:{c:'#d6479f',d:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9"/>'}};
-const modOf=v=>{const m=Math.floor((v-10)/2);return m>0?'+'+m:String(m)};
+const modN=v=>Math.floor((v-10)/2);
+const modOf=v=>{const m=modN(v);return m>0?'+'+m:String(m)};
 const STATS=[
  {k:'str',n:'القوة'},{k:'dex',n:'الرشاقة'},{k:'con',n:'الصلابة'},
  {k:'int',n:'الذكاء'},{k:'wis',n:'الحكمة'},{k:'cha',n:'الكاريزما'}];
@@ -266,11 +283,11 @@ const ERR={
  invalid_name:'الاسم مطلوب ولا يزيد على 80 حرفًا (اسم اللاعب حتى 40).',
  invalid_amount:'الكمية غير صالحة.',invalid_stat:'الإحصائية غير صالحة.',
  insufficient_points:'رصيد النقاط لا يكفي.',
- exceeds_cap:'هذه الزيادة تتجاوز سقف الأحقية.',
+ exceeds_cap:'هذه الزيادة تتجاوز سقف إحصائيات مستواك.',
  already_purchased:'سبق شراء هذا الانبثاق.',
  not_available:'هذا الانبثاق غير متاح للشراء الآن.',
  description_too_long:'الوصف يزيد على 2000 حرف.',
- not_found:'العنصر غير موجود.'};
+ not_found:'العنصر غير موجود.',invalid_affinity:'الانتماء غير صالح.'};
 const say=e=>ERR[e&&e.message]||ERR[e&&e.code]||('تعذّر تنفيذ العملية، حاول مرة أخرى.'+(S.me&&S.me.is_admin&&e&&e.message?' ['+String(e.message).slice(0,140)+']':''));
 async function rpc(fn,args){const{data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data}
 function toast(m,bad){const t=h('div',{class:'toast'+(bad?' bad':''),role:'status'},m);document.body.append(t);setTimeout(()=>t.remove(),3200)}
@@ -357,7 +374,7 @@ route(/^\/$/,async()=>{
  const q=h('input',{class:'in',placeholder:'ابحث باسم اللاعب','aria-label':'بحث'});
  const list=h('div',{class:'list'});
  const draw=()=>{const k=q.value.trim();const rows=data.filter(p=>p.player_name.includes(k));
-  list.replaceChildren(...(rows.length?rows.map(p=>h('a',{class:'it',href:'#/p/'+p.id},h('span',{class:'sp'},p.player_name),h('span',{class:'muted sm'},'الأحقية '+p.eligibility))):[h('p',{class:'empty'},data.length?'لا يوجد لاعب بهذا الاسم.':'لا يوجد لاعبون بعد.')]))};
+  list.replaceChildren(...(rows.length?rows.map(p=>h('a',{class:'it',href:'#/p/'+p.id},h('span',{class:'sp'},p.player_name),h('span',{class:'muted sm'},'المستوى '+p.eligibility))):[h('p',{class:'empty'},data.length?'لا يوجد لاعب بهذا الاسم.':'لا يوجد لاعبون بعد.')]))};
  q.addEventListener('input',draw);draw();
  view(h('div',null,h('div',{class:'sec'},h('h2',null,'اللاعبون'),h('span',{class:'muted sm'},data.length+' لاعب')),h('div',{style:'margin-bottom:12px'},q),list))});
 
@@ -389,44 +406,59 @@ route(/^\/p\/([0-9a-f-]{36})$/,async id=>{
   view(h('div',null,
    h('div',{class:'card',style:'padding:10px 12px;margin-bottom:10px'},
     h('div',{class:'row',style:'flex-wrap:wrap;gap:8px'},h('h1',{class:'sp',style:'font-size:25px;min-width:110px;overflow-wrap:anywhere'},P.player_name),canEdit?h('button',{class:'btn sm',type:'button',onclick:rename,'aria-label':'تغيير الاسم',html:ic(ICON.edit,16)}):null,
-     h('span',{class:'pill'},'الطابق ',h('b',null,P.floor)),h('span',{class:'pill'},'الأحقية ',h('b',null,P.eligibility)))),
+     h('span',{class:'pill'},'الطابق ',h('b',null,P.floor)),h('span',{class:'pill'},'المستوى ',h('b',null,P.eligibility)))),
    h('div',{class:'card',style:'padding:10px 12px;margin-bottom:10px'},
     h('div',{class:'sec',style:'margin-bottom:8px'},h('h2',{style:'font-size:21px'},'الإحصائيات'),h('span',{class:'muted sm'},'الحد الأقصى '+P.stat_cap)),
     h('div',{class:'stats'},STATS.map(sig))),
    h('div',{class:'res',style:'margin-bottom:12px'},
     res('heart','الصحة',P.health),
     res('star','نقاط الإحصائيات غير المخصصة',P.unassigned_points),
-    res('gem','نقاط شجرة المسار',P.path_points)),S.me.is_admin?adminCard(P,id,()=>load(true)):null,skillsSection(s.skills,id,own,()=>load(true)),pocketSection(s.pocket,id,own,()=>load(true)),resistSection(s.resistances||[],id,own,()=>load(true))))};
+    res('gem','نقاط شجرة المسار',P.path_points)),S.me.is_admin?adminCard(P,id,()=>load(true)):null,skillsSection(s.skills,id,own,()=>load(true),P.stats),pocketSection(s.pocket,id,own,()=>load(true)),resistSection(s.resistances||[],id,own,()=>load(true))))};
  await load(true);watch(()=>load(false),15000)});
 route(/^\/me$/,async()=>{location.replace('#/p/'+S.me.id)});
-/* ---- skills + pocket ---- */
-function entry(o){return h('div',{class:'it2'},
- h('div',{class:'row'},h('b',{class:'sp'},o.title),h('span',{class:'pill'},o.badge)),
- o.tag?h('div',{class:'muted sm'},o.tag):null,
- o.desc?h('p',{class:'ds'},o.desc):null,
- (o.desc||o.onEdit||o.onDel)?h('div',{class:'row',style:'gap:8px;margin-top:8px;flex-wrap:wrap'},
-  o.desc?copyBtn(o.desc):null,
-  o.onEdit?h('button',{class:'btn sm',type:'button',onclick:o.onEdit,html:ic(ICON.edit,16)+' تعديل'}):null,
-  o.onDel?h('button',{class:'btn sm',type:'button',onclick:o.onDel,html:ic(ICON.trash,16)+' حذف'}):null):null)}
-function skillsSection(list,id,own,reload){
+/* ---- skills + pocket: compact cards, optional descriptions, skill roll dice ---- */
+const OPEN=new Set();
+const sgn=n=>(n<0?'-':'+')+fmt(Math.abs(n));
+function parseMeta(d){const g=k=>{const m=(d||'').match(new RegExp('^\\s*'+k+'\\s*[:：]\\s*(.+?)\\s*$','m'));return m?m[1]:null};return{rank:g('الرتبة'),type:g('النوع')}}
+function rollOf(skill,stats){if(!skill.affinity)return null;const x=(stats||[]).find(y=>y.stat===skill.affinity);return x?'!roll 1d20'+sgn(+skill.modifier)+sgn(modN(x.base)):null}
+function dcard(o){
+ const hasBody=!!(o.desc||o.roll),wrap=h('div',{class:'dsw'+(OPEN.has(o.key)?' open':''),id:'d-'+o.key},
+  h('div',{class:'dsi'},o.desc?h('p',{class:'ds'},o.desc):null,o.roll?h('div',{class:'roll'},h('span',{class:'muted sm'},'نرد الإلقاء:'),h('code',{dir:'ltr'},o.roll)):null));
+ let tgl=null;
+ const toggle=()=>{const on=wrap.classList.toggle('open');on?OPEN.add(o.key):OPEN.delete(o.key);if(tgl){tgl.setAttribute('aria-expanded',String(on));tgl.textContent=on?'إخفاء الوصف':'عرض الوصف'}};
+ if(hasBody)tgl=h('button',{class:'btn sm',type:'button','aria-expanded':String(OPEN.has(o.key)),'aria-controls':'d-'+o.key,onclick:toggle},OPEN.has(o.key)?'إخفاء الوصف':'عرض الوصف');
+ const fail=()=>toast('تعذّر النسخ.',true);
+ const full=()=>o.desc+(o.roll?'\n\nنرد الإلقاء:\n'+o.roll:'');
+ return h('div',{class:'it2'},
+  h('div',{class:'top'},o.nameToggle&&hasBody?h('button',{class:'ttl',type:'button',onclick:toggle},o.title):h('b',{class:'ttl'},o.title),h('span',{class:'pill'},o.badge),
+   o.onEdit?h('button',{class:'btn sm ibtn',type:'button','aria-label':'تعديل',onclick:o.onEdit,html:ic(ICON.edit,16)}):null,
+   o.onDel?h('button',{class:'btn sm ibtn',type:'button','aria-label':'حذف',onclick:o.onDel,html:ic(ICON.trash,16)}):null),
+  (o.chips||[]).filter(Boolean).length?h('div',{class:'chips'},o.chips.filter(Boolean).map(c=>h('span',{class:'chip2'},c))):null,
+  (o.desc||o.roll)?h('div',{class:'acts'},
+   o.desc?h('button',{class:'btn sm',type:'button',onclick:()=>copyText(full()).catch(fail),html:ic(ICON.copy,14)+' نسخ الوصف'}):null,
+   o.roll?h('button',{class:'btn sm',type:'button',onclick:()=>copyText(o.roll,'تم نسخ نرد الإلقاء.').catch(fail),html:ic(ICON.copy,14)+' نسخ نرد الإلقاء'}):null,
+   tgl):null,
+  wrap)}
+function skillsSection(list,id,own,reload,stats){
  const canAdd=own||S.me.is_admin;
  const L={nameLabel:'اسم المهارة',numLabel:'مُعدل المهارة',descLabel:'وصف المهارة'};
- const add=()=>editSheet('مهارة جديدة',L,async(name,num,desc)=>{await rpc('add_skill',{p_name:name,p_modifier:num,p_description:desc,p_player:id});toast('أُضيفت المهارة.');await reload()});
+ const add=()=>editSheet('مهارة جديدة',Object.assign({},L,{aff:''}),async(name,num,desc,aff)=>{await rpc('add_skill',{p_name:name,p_modifier:num,p_description:desc,p_player:id,p_affinity:aff||null});toast('أُضيفت المهارة.');await reload()});
  return h('div',{class:'card'},
   h('div',{class:'sec'},h('h2',null,'المهارات'),canAdd?h('button',{class:'btn sm',type:'button',onclick:add,html:ic(ICON.plus,16)+' مهارة'}):null),
-  list.length?list.map(k=>entry({title:k.name,badge:'المُعدل '+fmt(k.modifier),tag:k.source==='tree'?'مكتسبة من شجرة المسار':null,desc:k.description,
-   onEdit:k.can_edit?()=>editSheet('تعديل المهارة',{...L,name:k.name,num:k.modifier,desc:k.description},async(name,num,desc)=>{await rpc('update_skill',{p_skill:k.id,p_name:name,p_modifier:num,p_description:desc});toast('حُفظت المهارة.');await reload()}):null,
-   onDel:k.can_edit?()=>confirmSheet('حذف المهارة «'+k.name+'»؟',async()=>{await rpc('delete_skill',{p_skill:k.id});toast('حُذفت المهارة.');await reload()},'حذف'):null})):h('p',{class:'empty'},'لا توجد مهارات بعد.'))}
+  list.length?list.map(k=>{const m=parseMeta(k.description);
+   return dcard({key:'s'+k.id,title:k.name,badge:'المُعدل '+fmt(k.modifier),chips:[m.rank&&'الرتبة: '+m.rank,m.type&&'النوع: '+m.type,k.source==='tree'&&'مكتسبة من شجرة المسار'],desc:k.description,roll:rollOf(k,stats),
+    onEdit:k.can_edit?()=>editSheet('تعديل المهارة',Object.assign({},L,{name:k.name,num:k.modifier,desc:k.description,aff:k.affinity||''}),async(name,num,desc,aff)=>{await rpc('update_skill',{p_skill:k.id,p_name:name,p_modifier:num,p_description:desc,p_affinity:aff||null,p_set_affinity:true});toast('حُفظت المهارة.');await reload()}):null,
+    onDel:k.can_edit?()=>confirmSheet('حذف المهارة «'+k.name+'»؟',async()=>{await rpc('delete_skill',{p_skill:k.id});OPEN.delete('s'+k.id);toast('حُذفت المهارة.');await reload()},'حذف'):null})}):h('p',{class:'empty'},'لا توجد مهارات بعد.'))}
 function pocketSection(pk,id,own,reload){
  const canAdd=own||S.me.is_admin;
  const L={nameLabel:'اسم الغرض',numLabel:'وزن الغرض',descLabel:'وصف الغرض',min:0};
  const add=()=>editSheet('غرض جديد',L,async(name,num,desc)=>{await rpc('add_item',{p_name:name,p_weight:num,p_description:desc,p_player:id});toast('أُضيف الغرض.');await reload()});
  return h('div',{class:'card'},
   h('div',{class:'sec'},h('span',{class:'dot'+(pk.overweight?' bad':''),role:'img','aria-label':pk.overweight?'الوزن يتجاوز القدرة':'الوزن ضمن القدرة'}),h('h2',null,'الجيب'),canAdd?h('button',{class:'btn sm',type:'button',onclick:add,html:ic(ICON.plus,16)+' غرض'}):null),
-  h('div',{class:'pill'+(pk.overweight?' bad':''),style:'display:inline-block;margin-bottom:12px'},'الوزن ',h('b',null,fmt(pk.total_weight)),' من ',h('b',null,fmt(pk.capacity)),h('span',{class:'muted sm'},' (6 × القوة '+pk.strength+')')),
-  pk.items.length?pk.items.map(i=>entry({title:i.name,badge:'الوزن '+fmt(i.weight),desc:i.description,
-   onEdit:i.can_edit?()=>editSheet('تعديل الغرض',{...L,name:i.name,num:i.weight,desc:i.description},async(name,num,desc)=>{await rpc('update_item',{p_item:i.id,p_name:name,p_weight:num,p_description:desc});toast('حُفظ الغرض.');await reload()}):null,
-   onDel:i.can_edit?()=>confirmSheet('حذف الغرض «'+i.name+'»؟',async()=>{await rpc('delete_item',{p_item:i.id});toast('حُذف الغرض.');await reload()},'حذف'):null})):h('p',{class:'empty'},'الجيب فارغ.'))}
+  h('div',{class:'pill'+(pk.overweight?' bad':''),style:'display:inline-block;margin-bottom:10px'},'الوزن ',h('b',null,fmt(pk.total_weight)),' من ',h('b',null,fmt(pk.capacity)),h('span',{class:'muted sm'},' (6 × القوة '+pk.strength+')')),
+  pk.items.length?pk.items.map(i=>dcard({key:'i'+i.id,title:i.name,nameToggle:true,badge:'الوزن '+fmt(i.weight),desc:i.description,
+   onEdit:i.can_edit?()=>editSheet('تعديل الغرض',Object.assign({},L,{name:i.name,num:i.weight,desc:i.description}),async(name,num,desc)=>{await rpc('update_item',{p_item:i.id,p_name:name,p_weight:num,p_description:desc});toast('حُفظ الغرض.');await reload()}):null,
+   onDel:i.can_edit?()=>confirmSheet('حذف الغرض «'+i.name+'»؟',async()=>{await rpc('delete_item',{p_item:i.id});OPEN.delete('i'+i.id);toast('حُذف الغرض.');await reload()},'حذف'):null})):h('p',{class:'empty'},'الجيب فارغ.'))}
 /* ---- resistances (12 damage types, 4 x 3) ---- */
 function resistSection(list,id,own,reload){
  const canEdit=own||S.me.is_admin;
@@ -528,14 +560,14 @@ route(/^\/tree$/,async()=>{
  watch(async()=>{const n=await rpc('get_tree');const j=JSON.stringify(n);if(j!==last){T=n;L=planTree(T);last=j;draw()}},20000);
  const prevStop=stopWatch;stopWatch=()=>{if(prevStop)prevStop();ro.disconnect();window.removeEventListener('resize',onWin)}});
 /* ---- admin: player tools + panel ---- */
-Object.assign(ERR,{has_children:'لا يمكن حذف انبثاق له أبناء. انقل الأبناء أو احذفهم أولًا.',cycle:'هذا النقل يجعل الانبثاق ابنًا لنفسه أو لأحد أبنائه.',invalid_parent:'الانبثاق الأب غير صالح.',invalid_reward:'بيانات المكافأة غير مكتملة لهذا النوع.',invalid_icon:'نوع الأيقونة غير صالح.',invalid_price:'السعر غير صالح.',pending_delete:'هذا الانبثاق مجدول للحذف. تراجع عن الحذف أولًا.',orphan_node:'لا يمكن النشر: يوجد انبثاق أبوه محذوف أو غير منشور.',negative_balance:'الرصيد لا يقبل قيمة سالبة.',invalid_value:'القيمة غير صالحة.',invalid_rank:'الأحقية من 1 إلى 10.',invalid_ids:'ترتيب غير صالح.',invalid_modifier:'المُعدل غير صالح.',invalid_weight:'الوزن غير صالح.',invalid_delta:'أدخل قيمة غير صفرية.',unknown_field:'حقل غير معروف.',invalid_request:'تعذّر إنشاء معرّف الطلب، أعد المحاولة.'});
-const ACT_LABEL={set_player_name:'تغيير اسم لاعب',set_floor:'تغيير الطابق',set_registration:'فتح/إغلاق التسجيل',set_eligibility:'تغيير الأحقية',set_stat:'تعديل إحصائية',set_balance:'تعديل رصيد',set_default_base_stat:'القيمة الابتدائية للإحصائيات',create_node:'إنشاء انبثاق',update_node:'تعديل انبثاق',delete_node:'حذف انبثاق',discard_pending:'تراجع عن تعديل',reorder_nodes:'إعادة ترتيب',publish_tree:'نشر الشجرة',add_skill:'إضافة مهارة',update_skill:'تعديل مهارة',delete_skill:'حذف مهارة',add_item:'إضافة غرض',update_item:'تعديل غرض',delete_item:'حذف غرض',export_backup:'نسخة احتياطية',bulk_grant_path_points:'منح نقاط جماعية',purge_tree:'حذف انبثاقات الاختبار',publish_graph:'نشر الشجرة'};
+Object.assign(ERR,{has_children:'لا يمكن حذف انبثاق له أبناء. انقل الأبناء أو احذفهم أولًا.',cycle:'هذا النقل يجعل الانبثاق ابنًا لنفسه أو لأحد أبنائه.',invalid_parent:'الانبثاق الأب غير صالح.',invalid_reward:'بيانات المكافأة غير مكتملة لهذا النوع.',invalid_icon:'نوع الأيقونة غير صالح.',invalid_price:'السعر غير صالح.',pending_delete:'هذا الانبثاق مجدول للحذف. تراجع عن الحذف أولًا.',orphan_node:'لا يمكن النشر: يوجد انبثاق أبوه محذوف أو غير منشور.',negative_balance:'الرصيد لا يقبل قيمة سالبة.',invalid_value:'القيمة غير صالحة.',invalid_rank:'المستوى من 1 إلى 10.',invalid_ids:'ترتيب غير صالح.',invalid_modifier:'المُعدل غير صالح.',invalid_weight:'الوزن غير صالح.',invalid_delta:'أدخل قيمة غير صفرية.',unknown_field:'حقل غير معروف.',invalid_request:'تعذّر إنشاء معرّف الطلب، أعد المحاولة.'});
+const ACT_LABEL={set_player_name:'تغيير اسم لاعب',set_floor:'تغيير الطابق',set_registration:'فتح/إغلاق التسجيل',set_eligibility:'تغيير المستوى',set_stat:'تعديل إحصائية',set_balance:'تعديل رصيد',set_default_base_stat:'القيمة الابتدائية للإحصائيات',create_node:'إنشاء انبثاق',update_node:'تعديل انبثاق',delete_node:'حذف انبثاق',discard_pending:'تراجع عن تعديل',reorder_nodes:'إعادة ترتيب',publish_tree:'نشر الشجرة',add_skill:'إضافة مهارة',update_skill:'تعديل مهارة',delete_skill:'حذف مهارة',add_item:'إضافة غرض',update_item:'تعديل غرض',delete_item:'حذف غرض',export_backup:'نسخة احتياطية',bulk_grant_path_points:'منح نقاط جماعية',purge_tree:'حذف انبثاقات الاختبار',publish_graph:'نشر الشجرة',level_caps_updated:'تحديث سقوف إحصائيات المستويات'};
 const ni=(v,l,o)=>h('input',Object.assign({class:'in',type:'number',inputmode:'numeric',value:v,'aria-label':l},o||{}));
 const isInt=v=>Number.isInteger(+v)&&String(v).trim()!=='';
 function adminCard(P,id,reload){
- const elig=h('select',{class:'in','aria-label':'الأحقية'},[1,2,3,4,5,6,7,8,9,10].map(n=>h('option',{value:n,selected:n===P.eligibility},String(n))));
+ const elig=h('select',{class:'in','aria-label':'المستوى'},[1,2,3,4,5,6,7,8,9,10].map(n=>h('option',{value:n,selected:n===P.eligibility},String(n))));
  const eb=h('button',{class:'btn sm gold',type:'button'},'حفظ');
- eb.addEventListener('click',()=>act(eb,async()=>{await rpc('admin_set_eligibility',{p_player:id,p_rank:+elig.value});toast('حُفظت الأحقية.');await reload()}));
+ eb.addEventListener('click',()=>act(eb,async()=>{await rpc('admin_set_eligibility',{p_player:id,p_rank:+elig.value});toast('حُفظ المستوى.');await reload()}));
  const statRows=STATS.map(st=>{const x=P.stats.find(y=>y.stat===st.k),b=ni(x.base,st.n+' الأساسية',{min:0}),m=ni(x.bonus,st.n+' المكافأة',{min:0}),sv=h('button',{class:'btn sm',type:'button'},'حفظ');
   sv.addEventListener('click',()=>act(sv,async()=>{if(!isInt(b.value)||!isInt(m.value)||+b.value<0||+m.value<0){toast('أدخل أعدادًا صحيحة غير سالبة.',true);return}await rpc('admin_set_stat',{p_player:id,p_stat:st.k,p_base:+b.value,p_bonus:+m.value});toast('حُفظت '+st.n+'.');await reload()}));
   return h('div',{class:'arow'},h('b',null,st.n),b,m,sv)});
@@ -547,8 +579,8 @@ function adminCard(P,id,reload){
     h('button',{class:'btn sm',type:'button',onclick:()=>{if(need()&&+v.value>0)call('admin_adjust_balance',{p_delta:-v.value},'تم الخصم.')}},'− خصم'),
     h('button',{class:'btn sm',type:'button',onclick:()=>{if(need())call('admin_set_balance',{p_value:+v.value},'تم التعيين.')}},'تعيين')))};
  const dt=h('details',{class:'card',open:!!S.adm,ontoggle:()=>{S.adm=dt.open}},h('summary',null,'أدوات DMaster لهذا اللاعب'),
-  h('h3',{style:'margin:12px 0 6px'},'الأحقية'),h('div',{class:'row'},elig,eb),
-  h('h3',{style:'margin:16px 0 6px'},'الإحصائيات'),h('p',{class:'muted sm',style:'margin:0 0 8px'},'تعديلك لا يخضع لقفل الأحقية ولا يُصحَّح تلقائيًا.'),
+  h('h3',{style:'margin:12px 0 6px'},'المستوى'),h('div',{class:'row'},elig,eb),h('p',{class:'muted sm',style:'margin:6px 0 0'},'سقف الإحصائيات للاعب: 20 للمستويات 1–5، و30 للمستويات 6–10. لا يخضع DMaster لهذا السقف.'),
+  h('h3',{style:'margin:16px 0 6px'},'الإحصائيات'),h('p',{class:'muted sm',style:'margin:0 0 8px'},'تعديلك لا يخضع لسقف المستوى ولا يُصحَّح تلقائيًا.'),
   h('div',{class:'arow muted sm'},h('span'),h('span',null,'الأساسية'),h('span',null,'المكافأة'),h('span')),statRows,
   h('h3',{style:'margin:16px 0 6px'},'الأرصدة'),
   bal('unassigned','نقاط الإحصائيات غير المخصصة',P.unassigned_points),bal('path','نقاط شجرة المسار',P.path_points),bal('health','الصحة',P.health),
